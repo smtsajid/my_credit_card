@@ -229,22 +229,22 @@ app.get("/api/cards", requireApiKey, wrap(async (_req, res) => {
                               total_amount: Math.round(r.total * 100) / 100, last_txn: iso(r.last_txn) })));
 }));
 
-app.get("/api/export.csv", requireApiKey, wrap(async (req, res) => {
-  const filter = buildFilter({ card: req.query.card, client_id: req.query.client_id,
-                               date_from: req.query.date_from, date_to: req.query.date_to });
-  const cols = ["datetime_local", "type", "direction", "merchant", "amount", "currency",
-                "card_last4", "client_id", "balance", "available_limit", "fee", "trx_id"];
-  const cell = (v) => {
-    if (v === null || v === undefined) return "";
-    const s = String(v);
-    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=transactions.csv" });
-  res.write(cols.join(",") + "\r\n");
-  const cursor = (await getCol()).find(filter).sort({ txn_time: 1 });
-  for await (const d of cursor) res.write(cols.map((c) => cell(d[c])).join(",") + "\r\n");
-  res.end();
-}));
+// app.get("/api/export.csv", requireApiKey, wrap(async (req, res) => {
+//   const filter = buildFilter({ card: req.query.card, client_id: req.query.client_id,
+//                                date_from: req.query.date_from, date_to: req.query.date_to });
+//   const cols = ["datetime_local", "type", "direction", "merchant", "amount", "currency",
+//                 "card_last4", "client_id", "balance", "available_limit", "fee", "trx_id"];
+//   const cell = (v) => {
+//     if (v === null || v === undefined) return "";
+//     const s = String(v);
+//     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+//   };
+//   res.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=transactions.csv" });
+//   res.write(cols.join(",") + "\r\n");
+//   const cursor = (await getCol()).find(filter).sort({ txn_time: 1 });
+//   for await (const d of cursor) res.write(cols.map((c) => cell(d[c])).join(",") + "\r\n");
+//   res.end();
+// }));
 
 // ------------------------------------------------------------------ errors
 app.use((req, _res, next) => next(new HttpError(404, "Not found")));
