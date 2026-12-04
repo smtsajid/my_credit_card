@@ -218,16 +218,16 @@ app.get("/api/transactions", requireApiKey, wrap(async (req, res) => {
 //   });
 // }));
 
-app.get("/api/cards", requireApiKey, wrap(async (_req, res) => {
-  const rows = await (await getCol()).aggregate([
-    { $match: { card_last4: { $ne: null } } },
-    { $group: { _id: { card_last4: "$card_last4", client_id: "$client_id" }, count: { $sum: 1 },
-                total: { $sum: { $ifNull: ["$amount", 0] } }, last_txn: { $max: "$txn_time" } } },
-    { $sort: { last_txn: -1 } },
-  ]).toArray();
-  res.json(rows.map((r) => ({ card_last4: r._id.card_last4, client_id: r._id.client_id, count: r.count,
-                              total_amount: Math.round(r.total * 100) / 100, last_txn: iso(r.last_txn) })));
-}));
+// app.get("/api/cards", requireApiKey, wrap(async (_req, res) => {
+//   const rows = await (await getCol()).aggregate([
+//     { $match: { card_last4: { $ne: null } } },
+//     { $group: { _id: { card_last4: "$card_last4", client_id: "$client_id" }, count: { $sum: 1 },
+//                 total: { $sum: { $ifNull: ["$amount", 0] } }, last_txn: { $max: "$txn_time" } } },
+//     { $sort: { last_txn: -1 } },
+//   ]).toArray();
+//   res.json(rows.map((r) => ({ card_last4: r._id.card_last4, client_id: r._id.client_id, count: r.count,
+//                               total_amount: Math.round(r.total * 100) / 100, last_txn: iso(r.last_txn) })));
+// }));
 
 // app.get("/api/export.csv", requireApiKey, wrap(async (req, res) => {
 //   const filter = buildFilter({ card: req.query.card, client_id: req.query.client_id,
