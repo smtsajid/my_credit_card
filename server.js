@@ -189,34 +189,34 @@ app.get("/api/transactions/:trx_id", requireApiKey, wrap(async (req, res) => {
   res.json(publicDoc(d, req.query.include_raw !== "false"));
 }));
 
-app.get("/api/summary", requireApiKey, wrap(async (req, res) => {
-  const filter = buildFilter({ card: req.query.card, client_id: req.query.client_id,
-                               date_from: req.query.date_from, date_to: req.query.date_to });
-  const top = Math.min(100, Math.max(1, parseInt(req.query.top || "10", 10) || 10));
-  const col = await getCol();
-  const agg = (groupId, byTotal = true, limit = 0) => {
-    const pipe = [
-      { $match: filter },
-      { $group: { _id: groupId, total: { $sum: { $ifNull: ["$amount", 0] } }, count: { $sum: 1 } } },
-      { $sort: byTotal ? { total: -1 } : { _id: 1 } },
-    ];
-    if (limit) pipe.push({ $limit: limit });
-    return col.aggregate(pipe).toArray();
-  };
-  const r2 = (n) => Math.round(n * 100) / 100;
-  const [totals, byDir, byDay, merchants, latest] = await Promise.all([
-    agg(null), agg("$direction"), agg("$day", false), agg("$merchant", true, top),
-    col.find(filter).sort({ txn_time: -1 }).limit(1).toArray(),
-  ]);
-  res.json({
-    count: totals[0]?.count ?? 0,
-    total_amount: totals[0] ? r2(totals[0].total) : 0,
-    by_direction: Object.fromEntries(byDir.map((r) => [r._id || "unknown", { total: r2(r.total), count: r.count }])),
-    by_day: byDay.map((r) => ({ day: r._id, total: r2(r.total), count: r.count })),
-    top_merchants: merchants.filter((r) => r._id).map((r) => ({ merchant: r._id, total: r2(r.total), count: r.count })),
-    latest: latest[0] ? publicDoc(latest[0]) : null,
-  });
-}));
+// app.get("/api/summary", requireApiKey, wrap(async (req, res) => {
+//   const filter = buildFilter({ card: req.query.card, client_id: req.query.client_id,
+//                                date_from: req.query.date_from, date_to: req.query.date_to });
+//   const top = Math.min(100, Math.max(1, parseInt(req.query.top || "10", 10) || 10));
+//   const col = await getCol();
+//   const agg = (groupId, byTotal = true, limit = 0) => {
+//     const pipe = [
+//       { $match: filter },
+//       { $group: { _id: groupId, total: { $sum: { $ifNull: ["$amount", 0] } }, count: { $sum: 1 } } },
+//       { $sort: byTotal ? { total: -1 } : { _id: 1 } },
+//     ];
+//     if (limit) pipe.push({ $limit: limit });
+//     return col.aggregate(pipe).toArray();
+//   };
+//   const r2 = (n) => Math.round(n * 100) / 100;
+//   const [totals, byDir, byDay, merchants, latest] = await Promise.all([
+//     agg(null), agg("$direction"), agg("$day", false), agg("$merchant", true, top),
+//     col.find(filter).sort({ txn_time: -1 }).limit(1).toArray(),
+//   ]);
+//   res.json({
+//     count: totals[0]?.count ?? 0,
+//     total_amount: totals[0] ? r2(totals[0].total) : 0,
+//     by_direction: Object.fromEntries(byDir.map((r) => [r._id || "unknown", { total: r2(r.total), count: r.count }])),
+//     by_day: byDay.map((r) => ({ day: r._id, total: r2(r.total), count: r.count })),
+//     top_merchants: merchants.filter((r) => r._id).map((r) => ({ merchant: r._id, total: r2(r.total), count: r.count })),
+//     latest: latest[0] ? publicDoc(latest[0]) : null,
+//   });
+// }));
 
 app.get("/api/cards", requireApiKey, wrap(async (_req, res) => {
   const rows = await (await getCol()).aggregate([
