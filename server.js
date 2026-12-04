@@ -170,18 +170,18 @@ app.get("/health", wrap(async (_req, res) => {
   res.json({ status: "ok" });
 }));
 
-app.get("/api/transactions", requireApiKey, wrap(async (req, res) => {
-  const q = req.query;
-  const filter = buildFilter(q);
-  const page = Math.max(1, parseInt(q.page || "1", 10) || 1);
-  const limit = Math.min(500, Math.max(1, parseInt(q.limit || "10", 10) || 10));
-  const sort = q.sort === "asc" ? 1 : -1;
-  const includeRaw = q.include_raw === "true" || q.include_raw === "1";
-  const col = await getCol();
-  const total = await col.countDocuments(filter);
-  const items = await col.find(filter).sort({ txn_time: sort }).skip((page - 1) * limit).limit(limit).toArray();
-  res.json({ page, limit, total, pages: Math.ceil(total / limit), items: items.map((d) => publicDoc(d, includeRaw)) });
-}));
+// app.get("/api/transactions", requireApiKey, wrap(async (req, res) => {
+//   const q = req.query;
+//   const filter = buildFilter(q);
+//   const page = Math.max(1, parseInt(q.page || "1", 10) || 1);
+//   const limit = Math.min(500, Math.max(1, parseInt(q.limit || "10", 10) || 10));
+//   const sort = q.sort === "asc" ? 1 : -1;
+//   const includeRaw = q.include_raw === "true" || q.include_raw === "1";
+//   const col = await getCol();
+//   const total = await col.countDocuments(filter);
+//   const items = await col.find(filter).sort({ txn_time: sort }).skip((page - 1) * limit).limit(limit).toArray();
+//   res.json({ page, limit, total, pages: Math.ceil(total / limit), items: items.map((d) => publicDoc(d, includeRaw)) });
+// }));
 
 // app.get("/api/transactions/:trx_id", requireApiKey, wrap(async (req, res) => {
 //   const d = await (await getCol()).findOne({ trx_id: req.params.trx_id });
