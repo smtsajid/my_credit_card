@@ -183,11 +183,11 @@ app.get("/api/transactions", requireApiKey, wrap(async (req, res) => {
   res.json({ page, limit, total, pages: Math.ceil(total / limit), items: items.map((d) => publicDoc(d, includeRaw)) });
 }));
 
-app.get("/api/transactions/:trx_id", requireApiKey, wrap(async (req, res) => {
-  const d = await (await getCol()).findOne({ trx_id: req.params.trx_id });
-  if (!d) throw new HttpError(404, "Not found");
-  res.json(publicDoc(d, req.query.include_raw !== "false"));
-}));
+// app.get("/api/transactions/:trx_id", requireApiKey, wrap(async (req, res) => {
+//   const d = await (await getCol()).findOne({ trx_id: req.params.trx_id });
+//   if (!d) throw new HttpError(404, "Not found");
+//   res.json(publicDoc(d, req.query.include_raw !== "false"));
+// }));
 
 // app.get("/api/summary", requireApiKey, wrap(async (req, res) => {
 //   const filter = buildFilter({ card: req.query.card, client_id: req.query.client_id,
